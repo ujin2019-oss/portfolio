@@ -57,16 +57,52 @@ function initHeader() {
     });
 
     /* 메뉴 항목 클릭 시 자동으로 닫기 */
-    header.querySelectorAll(".header__link").forEach((link) => {
+    header.querySelectorAll(".header__link, .header__cta").forEach((link) => {
       link.addEventListener("click", () => {
         header.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "메뉴 열기");
       });
     });
   }
 
   /* 처음 접속 시(첫 섹션)에는 헤더 숨김 */
   header.classList.add("is-hidden");
+
+  const navLinks = Array.from(
+    header.querySelectorAll(".header__nav a:not([hidden])")
+  );
+
+  function updateCurrentMenu() {
+    // Read the live order because career types can reorder the projects.
+    const sections = Array.from(document.querySelectorAll("#main > section, #footer"))
+      .filter((section) => !section.hidden && section.getClientRects().length);
+    const readingLine = Math.max(header.offsetHeight + 8, window.innerHeight * 0.25);
+    let current = null;
+    let currentTop = -Infinity;
+    sections.forEach((section) => {
+      const top = section.getBoundingClientRect().top;
+      if (top <= readingLine && top >= currentTop) {
+        current = section;
+        currentTop = top;
+      }
+    });
+    const footer = document.getElementById("footer");
+    if (footer && footer.getBoundingClientRect().top < window.innerHeight &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      current = footer;
+    }
+    const sectionId = current?.classList.contains("project--detail")
+      ? "jejuaqua" : current?.id;
+    navLinks.forEach((link) => {
+      const targetId = link.dataset.navSection || link.getAttribute("href").replace(/^#/, "");
+      if (sectionId && targetId === sectionId) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
 
   /* 헤더 노출 기준: 두 번째 섹션(있으면)을 기준으로,
      없으면 첫 섹션(히어로)을 다 스크롤한 뒤 노출 */
@@ -91,11 +127,21 @@ function initHeader() {
     return false;
   }
 
-  // 헤더 표시/숨김 갱신
+  // Keep a small dead zone so trackpad jitter does not resize the header.
+  let directionScrollY = Math.max(0, window.scrollY);
+
+  // Visibility follows the hero; height follows the scroll direction.
   function updateHeader() {
+    const currentScrollY = Math.max(0, window.scrollY);
+    const distance = currentScrollY - directionScrollY;
+    if (Math.abs(distance) >= 6) {
+      header.classList.toggle("is-compact", distance > 0);
+      directionScrollY = currentScrollY;
+    }
     header.style.backgroundColor =
       window.scrollY > 10 ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.7)";
     header.classList.toggle("is-hidden", inHeroZone());
+    updateCurrentMenu();
   }
 
   let ticking = false;
@@ -114,6 +160,10 @@ function initHeader() {
 
   /* 새로고침 등으로 이미 스크롤되어 있을 수 있으니 초기 1회 실행 */
   updateHeader();
+  window.addEventListener("resize", updateHeader, { passive: true });
+  window.addEventListener("load", updateHeader, { once: true });
+  // Run after other components:loaded listeners finish sorting sections.
+  requestAnimationFrame(updateHeader);
 }
 
 /* 페이지 로드 시 컴포넌트 불러오기 시작 */

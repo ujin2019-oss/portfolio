@@ -12,12 +12,13 @@
 
     <!-- 메인 메뉴 (링크 대상 섹션 id 는 필요에 맞게 수정하세요) -->
     <nav class="header__nav" aria-label="주요 메뉴">
-      <a class="header__link" href="#profile">PROFILE</a>
-      <a class="header__link" href="#allproject">ALL</a>
-      <a class="header__link" href="#jejustay">DESIGN</a>
-      <a class="header__link" href="./marketing_case.html" target="_blank" rel="noopener">MARKETING</a>
+      <a class="header__link" href="#profile" hidden style="display: none;">PROFILE</a>
+      <a class="header__link" href="#mainproject" aria-label="대표 작업"><span class="header__label" aria-hidden="true"><span class="header__label--en" lang="en">WORK</span><span class="header__label--ko">대표 작업</span></span></a>
+      <a class="header__link" href="#jejuaqua" aria-label="디자인 프로젝트"><span class="header__label" aria-hidden="true"><span class="header__label--en" lang="en">DESIGN</span><span class="header__label--ko">디자인 프로젝트</span></span></a>
+      <a class="header__link" href="#allproject" aria-label="전체 작업"><span class="header__label" aria-hidden="true"><span class="header__label--en" lang="en">ALL</span><span class="header__label--ko">전체 작업</span></span></a>
+      <a class="header__link" href="./marketing_case.html" data-nav-section="marketing" target="_blank" rel="noopener" aria-label="마케팅 사례 (새 탭)"><span class="header__label" aria-hidden="true"><span class="header__label--en" lang="en">MARKETING</span><span class="header__label--ko">마케팅 사례</span></span> <span aria-hidden="true">↗</span></a>
       <!-- <a class="header__link" href="./data_design.html" target="_blank" rel="noopener">DATA</a> -->
-      <a class="header__cta" href="#footer">CONTACT</a>
+      <a class="header__cta" href="#footer" aria-label="연락하기"><span class="header__label" aria-hidden="true"><span class="header__label--en" lang="en">CONTACT</span><span class="header__label--ko">연락하기</span></span></a>
     </nav>
 
     <!-- 모바일 햄버거 버튼 -->

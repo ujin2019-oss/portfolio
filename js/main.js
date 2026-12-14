@@ -596,13 +596,13 @@
 
   function applyDetailProjectOrder() {
     const main = document.querySelector("#main");
-    const bridge = document.querySelector("#main > .bridge");
+    const allProject = document.querySelector("#main > .all-project");
     const projects = Array.from(
       document.querySelectorAll("#main > .project[data-category]")
     );
-    if (!main || !bridge || !projects.length) return;
+    if (!main || !allProject || !projects.length) return;
 
-    sortByCategory(projects, main, bridge);
+    sortByCategory(projects, main, allProject);
   }
 
   function setProjectFilter(target) {

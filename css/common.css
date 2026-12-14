@@ -186,9 +186,12 @@ section {
   -webkit-backdrop-filter: var(--header-saturate) var(--header-blur);
   border-bottom: 1px solid var(--color-line);
   transition: background-color var(--duration-normal) var(--ease-out),
+    height .25s var(--ease-out),
     transform var(--duration-normal) var(--ease-out),
     opacity var(--duration-normal) var(--ease-out);
 }
+
+.header.is-compact { --header-height: 56px; }
 
 /* 첫 섹션에서는 헤더를 숨김 (위로 슬라이드 아웃) */
 .header.is-hidden {
@@ -201,6 +204,7 @@ section {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
 }
 
 .header__logo {
@@ -220,40 +224,92 @@ section {
 
 .header__link {
   position: relative;
+  white-space: nowrap;
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
   color: var(--color-text);
   transition: color var(--duration-fast) var(--ease-out);
+}
+/* Both languages share a grid cell so swapping never changes menu width. */
+.header__nav a {
+  --nav-en-y: 0%;
+  --nav-ko-y: 100%;
+  --nav-en-opacity: 1;
+  --nav-ko-opacity: 0;
+}
+.header__nav a:is(:hover, :focus-visible) {
+  --nav-en-y: -100%;
+  --nav-ko-y: 0%;
+  --nav-en-opacity: 0;
+  --nav-ko-opacity: 1;
+}
+.header__label {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+.header__label > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  transition: transform .25s var(--ease-out), opacity .2s ease;
+}
+.header__label--en { transform: translateY(var(--nav-en-y)); opacity: var(--nav-en-opacity); }
+.header__label--ko { transform: translateY(var(--nav-ko-y)); opacity: var(--nav-ko-opacity); }
+@media (max-width: 767px), (hover: none) {
+  .header__nav a, .header__nav a:is(:hover, :focus-visible) {
+    --nav-en-y: -100%;
+    --nav-ko-y: 0%;
+    --nav-en-opacity: 0;
+    --nav-ko-opacity: 1;
+  }
 }
 .header__link::after {
   content: "";
   position: absolute;
   left: 0;
   bottom: -6px;
-  width: 0;
-  height: 2px;
+  width: 100%;
+  height: 1px;
   background-color: var(--color-main);
-  transition: width var(--duration-normal) var(--ease-out);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s var(--ease-out);
 }
-.header__link:hover {
+.header__link:hover,
+.header__link:focus-visible,
+.header__link[aria-current="location"] {
   color: var(--color-main);
 }
-.header__link:hover::after {
-  width: 100%;
+.header__link:hover::after,
+.header__link:focus-visible::after,
+.header__link[aria-current="location"]::after {
+  transform: scaleX(1);
 }
 
-/* CONTACT 버튼 (검정 알약형) */
+/* CONTACT: square button with the original dark/purple palette. */
 .header__cta {
-  padding: 9px 20px;
-  border-radius: var(--radius-full);
+  white-space: nowrap;
+  padding: 7px 14px;
+  border: 1px solid var(--color-text);
+  border-radius: 0;
   background-color: var(--color-text);
   color: var(--color-white);
-  font-size: var(--fs-body);
+  font-size: 13px;
   font-weight: var(--fw-medium);
-  transition: background-color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
-.header__cta:hover {
+.header__cta:hover,
+.header__cta:focus-visible,
+.header__cta[aria-current="location"] {
   background-color: var(--color-main);
+  border-color: var(--color-main);
+  color: var(--color-white);
+}
+.header__cta:focus-visible { border-radius: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .header, .header__nav, .header__link::after, .header__cta, .header__label > span { transition: none !important; }
 }
 
 /* 모바일 햄버거 버튼 */
@@ -364,7 +420,15 @@ section {
 }
 
 /* 모바일 (767px 이하) */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .header__nav { gap: 20px; }
+  .header__link, .header__cta { font-size: 13px; }
+  .header__cta { padding: 7px 12px; }
+  .header__logo { font-size: 20px; }
+}
+
 @media (max-width: 767px) {
+  .header.is-compact { --header-height: 52px; }
   /* 헤더: 데스크탑 메뉴 숨기고 햄버거 표시 */
   .header__toggle {
     display: flex;
@@ -380,7 +444,7 @@ section {
     border-bottom: 1px solid var(--color-line);
     /* 닫힌 상태: 위로 접힘 */
     transform: translateY(-150%);
-    transition: transform var(--duration-normal) var(--ease-out);
+    transition: transform var(--duration-normal) var(--ease-out), top .25s var(--ease-out);
   }
   .header.is-open .header__nav {
     transform: translateY(0);
@@ -391,19 +455,26 @@ section {
     border-bottom: 1px solid var(--color-line);
   }
   .header__link::after {
-    display: none;
+    left: var(--container-padding);
+    bottom: 12px;
+    width: 28px;
   }
-  /* 모바일에선 CONTACT 도 일반 메뉴 항목처럼 표시 */
+  /* Keep the contact outline in the expanded mobile menu. */
   .header__cta {
-    width: 100%;
-    padding: 18px var(--container-padding);
+    align-self: stretch;
+    width: auto;
+    margin: 16px var(--container-padding);
+    padding: 9px 14px;
     border-radius: 0;
-    background-color: var(--color-bg);
-    color: var(--color-text);
+    background-color: var(--color-text);
+    color: var(--color-white);
     text-align: left;
   }
-  .header__cta:hover {
-    background-color: var(--color-bg-soft);
+  .header__cta:hover,
+  .header__cta:focus-visible,
+  .header__cta[aria-current="location"] {
+    background-color: var(--color-main);
+    color: var(--color-white);
   }
 
   /* 푸터: 세로 스택 */
