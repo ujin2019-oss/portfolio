@@ -434,6 +434,7 @@
       }
 
       toggle.addEventListener("click", () => {
+        toggle.classList.add("is-interacted");
         // 현재 ON(After)이면 클릭 시 Before, OFF면 After 로 전환
         setBefore(toggle.getAttribute("aria-pressed") === "true");
       });

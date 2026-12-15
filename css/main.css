@@ -1454,17 +1454,23 @@ html {
 .project-modoo__phone:focus-within .project-modoo__image--mobile {
   object-position: center bottom;
 }
-/* 안내 멘트 배지 (마우스 올리면 자동 스크롤) */
-.dental__hint {
+/* 화면 자동 스크롤 안내: 강조 배지와 부드러운 반짝임 */
+.dental__hint,
+#modoo .project-modoo__hint {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #ADA9A3; /* 연회색 (배경/도형 없이 텍스트만) */
+  padding: 10px 16px;
+  border: 1px solid #d4d4d4;
+  border-radius: 999px;
+  background: #fff;
+  color: #555;
   font-size: var(--fs-caption);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-bold);
   letter-spacing: 0.01em;
   word-break: keep-all;
   text-align: center;
+  animation: dental-hint-glow 2.4s ease-in-out infinite;
 }
 .dental__hint-icon {
   font-size: 1.1em;
@@ -1475,7 +1481,19 @@ html {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(3px); }
 }
+@keyframes dental-hint-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(110, 110, 110, 0);
+    text-shadow: none;
+  }
+  50% {
+    box-shadow: 0 0 18px 3px rgba(110, 110, 110, 0.2);
+    text-shadow: 0 0 10px rgba(110, 110, 110, 0.3);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .dental__hint,
+  #modoo .project-modoo__hint,
   .dental__hint-icon { animation: none; }
 }
 
@@ -1490,8 +1508,54 @@ html {
   letter-spacing: 0.14em;
   color: var(--color-text-sub);
 }
-.dental .project-toggle {
+:is(.dental, #modoo) .project-toggle {
   margin-bottom: 0; /* 라벨과 한 줄 정렬 */
+  overflow: hidden;
+  transition: background-color var(--duration-normal) var(--ease-out),
+    transform 180ms ease, box-shadow 180ms ease;
+}
+:is(.dental, #modoo) .project-toggle::before {
+  z-index: 1;
+}
+:is(.dental, #modoo) .project-toggle:not(.is-interacted)::before {
+  animation: dental-toggle-nudge 3.6s ease-in-out infinite;
+}
+:is(.dental, #modoo) .project-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, .7) 50%, transparent 75%);
+  transform: translateX(-150%);
+  pointer-events: none;
+}
+:is(.dental, #modoo) .project-toggle:not(.is-interacted)::after {
+  animation: dental-toggle-shine 3.6s ease-in-out infinite;
+}
+:is(.dental, #modoo) .project-toggle:focus-visible {
+  transform: scale(1.07);
+  box-shadow: 0 4px 16px rgba(70, 70, 70, .28);
+}
+@media (hover: hover) {
+  :is(.dental, #modoo) .project-toggle:hover {
+    transform: scale(1.07);
+    box-shadow: 0 4px 16px rgba(70, 70, 70, .28);
+  }
+}
+@keyframes dental-toggle-nudge {
+  0%, 12%, 24%, 100% { translate: 0 0; }
+  6%, 18% { translate: -4px 0; }
+}
+@keyframes dental-toggle-shine {
+  0%, 30% { transform: translateX(-150%); }
+  55%, 100% { transform: translateX(150%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.dental, #modoo) .project-toggle,
+  :is(.dental, #modoo) .project-toggle::before { transition: none; }
+  :is(.dental, #modoo) .project-toggle:not(.is-interacted)::before,
+  :is(.dental, #modoo) .project-toggle:not(.is-interacted)::after { animation: none; }
+  :is(.dental, #modoo) .project-toggle:hover,
+  :is(.dental, #modoo) .project-toggle:focus-visible { transform: none; }
 }
 .dental .project-toggle[aria-pressed="true"] {
   background-color: var(--color-dental); /* on: 치과 블루 */
