@@ -12,7 +12,7 @@
    - 색상/간격/글자크기/라운드 등 값은 css/variables.css 에서 관리합니다.
    ============================================================= */
 
-/* MAIN PROJECT — edge-to-edge image grid. */
+/* MAIN PROJECT — image grid aligned with the shared container. */
 .main-project {
   background: #fff;
   color: #161616;
